@@ -1,4 +1,4 @@
-# GM Jeremy's Critical Hit Dice
+# GM Jeremy's Dice Bag
 
 A Foundry VTT module that adds three custom six-sided dice, each with picture faces and a 3D look through [Dice So Nice!](https://foundryvtt.com/packages/dice-so-nice).
 

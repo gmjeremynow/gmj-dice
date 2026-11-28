@@ -195,7 +195,7 @@ const MACROS = {
   zocchi: { name: "Roll Zocchihedron", img: `${ICON_PATH}/zocchihedron.svg`,
     command: apiCall("rollZocchihedron") }
 };
-const FOLDER_NAME = "GM Jeremy's Critical Hit Dice";
+const FOLDER_NAME = "GM Jeremy's Dice Bag";
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "createMacros", {
@@ -227,9 +227,11 @@ async function ensureMacros() {
 
   const existing = new Set(game.macros.map(m => m.getFlag(MODULE_ID, "die")).filter(Boolean));
   const missing = Object.keys(MACROS).filter(k => !existing.has(k));
-  if (!missing.length) return;
 
   let folder = game.folders.find(f => f.type === "Macro" && f.getFlag(MODULE_ID, "folder"));
+  // Rename the folder from the module's old name.
+  if (folder?.name === "GM Jeremy's Critical Hit Dice") await folder.update({ name: FOLDER_NAME });
+  if (!missing.length) return;
   folder ??= await Folder.create({ name: FOLDER_NAME, type: "Macro", flags: { [MODULE_ID]: { folder: true } } });
 
   const observer = CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER;
@@ -425,7 +427,7 @@ Hooks.once("diceSoNiceReady", async (dice3d) => {
   }
 });
 Hooks.once("diceSoNiceReady", async (dice3d) => {
-  dice3d.addSystem({ id: MODULE_ID, name: "GM Jeremy's Critical Hit Dice" }, "default");
+  dice3d.addSystem({ id: MODULE_ID, name: "GM Jeremy's Dice Bag" }, "default");
 
   for (const [key, def] of Object.entries(DICE)) {
     const colorset = `gmj-${key}`;
