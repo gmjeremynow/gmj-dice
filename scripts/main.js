@@ -291,7 +291,7 @@ async function registerClassicSet(dice3d) {
       edge: d.background,
       texture: "none",
       material: "plastic",
-      visible: "hidden"
+      visibility: "hidden"
     }, "default");
     await dice3d.addDicePreset({ type, labels: d.labels, system: CLASSIC_SYSTEM.id, colorset });
   }
@@ -405,7 +405,7 @@ async function registerZocchihedron(dice3d) {
   console.log(`${MODULE_ID} | Zocchihedron collider scale ${k.toFixed(3)} (d100 preset scale ${presetScale})`);
   dice3d.addDiceShape(bundle);
   const labels = Array.from({ length: 100 }, (_, i) => String(i + 1));
-  for (const system of ["standard", MODULE_ID]) {
+  for (const system of ["standard"]) {
     await dice3d.addDicePreset({
       type: `d${GMJZocchiDie.DENOMINATION}`,
       labels,
@@ -427,8 +427,8 @@ Hooks.once("diceSoNiceReady", async (dice3d) => {
   }
 });
 Hooks.once("diceSoNiceReady", async (dice3d) => {
-  dice3d.addSystem({ id: MODULE_ID, name: "GM Jeremy's Dice Bag" }, "default");
-
+  // The special dice are added to the standard dice set only. Their colors are
+  // fixed per die, so their color sets are hidden from the Theme menu.
   for (const [key, def] of Object.entries(DICE)) {
     const colorset = `gmj-${key}`;
     dice3d.addColorset({
@@ -440,21 +440,19 @@ Hooks.once("diceSoNiceReady", async (dice3d) => {
       outline: def.colors.background,
       edge: def.colors.edge,
       texture: "none",
-      material: "plastic"
+      material: "plastic",
+      visibility: "hidden"
     }, "default");
 
     const labels = Object.keys(def.faces).sort((a, b) => a - b).map(k => def.faces[k].img);
-    for (const system of ["standard", MODULE_ID]) {
-      dice3d.addDicePreset({
-        type: `d${def.denomination}`,
-        labels,
-        system,
-        colorset
-      }, "d6");
-    }
+    dice3d.addDicePreset({
+      type: `d${def.denomination}`,
+      labels,
+      system: "standard",
+      colorset
+    }, "d6");
   }
 
-  // Registered after this module's dice system exists.
   try {
     await registerZocchihedron(dice3d);
   } catch (err) {
