@@ -374,14 +374,29 @@ function applyClassic20(dice3d) {
   }
 
   // Let this dice set's reshaped d10/d100 through the 10-value check.
-  const original = factory.getPresetBySystem.bind(factory);
-  factory.getPresetBySystem = function (type, system = "standard", ...rest) {
-    if (system === CLASSIC_SYSTEM.id && type in TWENTY_SIDED) {
-      const preset = systems.get(system)?.dice?.get(type);
-      if (preset) return preset;
+  // Patch the class prototype, not just this instance: the Dice So Nice!
+  // settings preview uses its own factory instance.
+  const proto = Object.getPrototypeOf(factory);
+  if (!proto.__gmjClassic20) {
+    const pick = (self, type, system) => {
+      if (system !== CLASSIC_SYSTEM.id || !(type in TWENTY_SIDED)) return null;
+      const preset = self.systems?.get?.(system)?.dice?.get?.(type);
+      return preset?.shape === "d20" ? preset : null;
+    };
+    const origGet = proto.getPresetBySystem;
+    proto.getPresetBySystem = function (type, system = "standard", ...rest) {
+      return pick(this, type, system) ?? origGet.call(this, type, system, ...rest);
+    };
+    if (typeof proto.resolvePreset === "function") {
+      const origResolve = proto.resolvePreset;
+      proto.resolvePreset = function (type, appearance, ...rest) {
+        return pick(this, type, appearance?.system) ?? origResolve.call(this, type, appearance, ...rest);
+      };
     }
-    return original(type, system, ...rest);
-  };
+    proto.__gmjClassic20 = true;
+  }
+  // Also cover an instance-level method, if one shadows the prototype.
+  if (Object.prototype.hasOwnProperty.call(factory, "getPresetBySystem")) delete factory.getPresetBySystem;
 }
 
 /**
